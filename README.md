@@ -1,36 +1,134 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# 📄 Local RAG Chatbot with Ollama (Next.js)
 
-## Getting Started
+This project is a **local Retrieval-Augmented Generation (RAG) backend** built with **Next.js App Router** and **Ollama**. It allows you to upload documents (PDF/TXT), store them as embeddings, and chat with an LLM that answers questions **grounded in your documents**.
 
-First, run the development server:
+
+
+## ✨ Features
+
+* 📂 Upload **PDF** or **TXT** files
+* ✂️ Automatic text cleaning & chunking
+* 🧠 Local embeddings using **Ollama** (`nomic-embed-text`)
+* 🔍 In-memory vector search (cosine similarity)
+* 💬 RAG-based chat with **LLaMA 3.2**
+* 📊 Basic performance metrics (search & generation time)
+
+---
+
+## 🧱 Architecture (High Level)
+
+```
+Client (UI / API Tester)
+        |
+        v
+Next.js API Routes
+  ├─ /api/upload
+  │    ├─ PDF/TXT Parsing
+  │    ├─ Text Cleaning & Chunking
+  │    ├─ Embedding Generation (Ollama)
+  │    └─ In-Memory Vector Store
+  |
+  └─ /api/chat
+       ├─ Similarity Search
+       ├─ Context Injection (RAG)
+       └─ LLaMA Response (Ollama)
+```
+
+User
+├─ Upload Document  → /api/upload
+│    └─ Chunk → Embed → Vector Store
+│
+└─ Ask Question     → /api/chat
+├─ Similarity Search
+├─ Context Injection (RAG)
+└─ Ollama (LLaMA)
+
+````
+
+---
+
+## 🛠️ Tech Stack
+- **Next.js (App Router)**
+- **Ollama** (local LLM & embeddings)
+- **LLaMA 3.2** (chat)
+- **nomic-embed-text** (embeddings)
+- **Node.js / ESM**
+
+---
+
+## 🎥 Demo
+
+1. Start Ollama locally
+2. Run the Next.js app
+3. Upload a PDF or TXT file via `/api/upload`
+4. Ask questions via `/api/chat`
+5. The response is generated **based only on your uploaded documents**
+
+---
+
+## 🚀 Getting Started
+
+### 1️⃣ Install Ollama
+```bash
+ollama serve
+ollama pull llama3.2:1b
+ollama pull nomic-embed-text
+````
+
+### 2️⃣ Install dependencies
+
+```bash
+npm install --legacy-peer-deps
+```
+
+### 3️⃣ Run the app
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## 📡 API Endpoints
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Upload a document
 
-## Learn More
+```
+POST /api/upload
+Content-Type: multipart/form-data
+file: PDF or TXT
+```
 
-To learn more about Next.js, take a look at the following resources:
+### Chat with RAG
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+POST /api/chat
+{
+  "messages": [
+    { "role": "user", "content": "Your question" }
+  ]
+}
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## ⚠️ Notes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+* Vector store is **in-memory** (resets on server restart)
+* Designed for **local experimentation & research**
+* Ideal base for GenAI + Security or private RAG systems
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## 🔮 Future Improvements
+
+* Persistent vector database (FAISS / Chroma)
+* Multi-document citations
+* Streaming responses
+* UI frontend
+
+---
+
+## 👩‍💻 Author
+
+Built by **Ameni** 
