@@ -3,6 +3,8 @@ import vectorStore from '@/lib/vector-store';
 import { NextResponse } from 'next/server';
 
 export async function POST(request) {
+  const startTime = Date.now();
+  
   try {
     const { messages } = await request.json();
 
@@ -13,15 +15,17 @@ export async function POST(request) {
       );
     }
 
-    // Get the last user message
     const lastUserMessage = messages[messages.length - 1].content;
 
-    // Search for relevant documents
+    // Search timing
+    const searchStart = Date.now();
     const relevantDocs = await vectorStore.search(lastUserMessage, 3);
+    const searchTime = Date.now() - searchStart;
 
-    console.log(`🔍 Found ${relevantDocs.length} relevant documents`);
+    console.log(`🔍 Search took ${searchTime}ms`);
+    console.log(`📚 Found ${relevantDocs.length} relevant documents`);
 
-    // Build context from relevant documents
+    // Build context
     let context = '';
     const sources = [];
 
@@ -31,7 +35,7 @@ export async function POST(request) {
         context += `[Source ${index + 1}]: ${doc.text}\n\n`;
         sources.push({
           text: doc.text.substring(0, 200) + '...',
-          similarity: doc.similarity.toFixed(3),
+          similarity: doc.similarity,
           metadata: doc.metadata
         });
       });
@@ -40,7 +44,6 @@ export async function POST(request) {
     // Build RAG prompt
     const ragMessages = [...messages];
     
-    // If we have context, modify the last message
     if (context) {
       ragMessages[ragMessages.length - 1] = {
         role: 'user',
@@ -48,14 +51,26 @@ export async function POST(request) {
       };
     }
 
-    // Generate response using Ollama
+    // Generate response
+    const generationStart = Date.now();
     const response = await generateResponse(ragMessages);
+    const generationTime = Date.now() - generationStart;
+
+    const totalTime = Date.now() - startTime;
+
+    console.log(`⚡ Generation took ${generationTime}ms`);
+    console.log(`⏱️ Total query time: ${totalTime}ms`);
 
     return NextResponse.json({
       message: response,
       sources: sources,
       timestamp: new Date().toISOString(),
-      hasContext: relevantDocs.length > 0
+      hasContext: relevantDocs.length > 0,
+      metrics: {
+        searchTime,
+        generationTime,
+        totalTime
+      }
     });
 
   } catch (error) {
@@ -66,7 +81,6 @@ export async function POST(request) {
     );
   }
 }
-
 export async function GET() {
   return NextResponse.json({
     status: 'Chat API is running',

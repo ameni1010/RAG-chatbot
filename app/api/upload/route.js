@@ -88,3 +88,19 @@ export async function GET() {
     }))
   });
 }
+// Delete all documents
+export async function DELETE() {
+  try {
+    vectorStore.clear();
+    return NextResponse.json({
+      success: true,
+      message: 'All documents cleared'
+    });
+  } catch (error) {
+    console.error('Delete error:', error);
+    return NextResponse.json(
+      { error: 'Failed to clear documents' },
+      { status: 500 }
+    );
+  }
+}
